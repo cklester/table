@@ -1,0 +1,10 @@
+{
+    "name": "table",
+    "about": "Tables with lines and colours for the terminal",
+    "licence": "MIT",
+    "neuphoria": "1.0",
+    "packages": {
+        "github.com/cklester/ansi": "1.0.0",
+        "github.com/cklester/csv": "1.0.0"
+    }
+}

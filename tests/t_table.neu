@@ -1,0 +1,60 @@
+-- Run it with: neu tests/t_table.neu (after neupkg install)
+include std/filesys.e
+include std/io.e
+include std/unittest.e
+include ../table.e
+include ansi/ansi.e
+
+ansi:enable(0)
+constant ROWS = {{"item", "price"}, {"tea", 2.5}, {"茶", 13}}
+test_equal("lines",
+	"┌──────┬───────┐\n" &
+	"│ item │ price │\n" &
+	"├──────┼───────┤\n" &
+	"│ tea  │   2.5 │\n" &
+	"│ 茶   │    13 │\n" &
+	"└──────┴───────┘\n", table:text(ROWS))
+test_equal("ascii",
+	"+------+-------+\n| item | price |\n+------+-------+\n| tea  |   2.5 |\n| 茶   |    13 |\n+------+-------+\n",
+	table:text(ROWS, {"border" => "ascii"}))
+test_equal("no border", "item  price\ntea     2.5\n茶       13\n", table:text(ROWS, {"border" => "none"}))
+test_equal("round", "╭───╮\n│ a │\n╰───╯\n", table:text({{"a"}}, {"border" => "round"}))
+test_equal("no names", "a   1\nbc  2\n", table:text({{"a", 1}, {"bc", 2}}, {"border" => "none", "header" => 0}))
+test_equal("maps", "name  age\nAnn    31\nBo\n", table:text({{"name" => "Ann", "age" => 31}, {"name" => "Bo"}}, {"border" => "none"}))
+test_equal("maps without names", "Ann  31\n", table:text({{"name" => "Ann", "age" => 31}}, {"border" => "none", "header" => 0}))
+test_equal("align", "  a  long  x\nabc     b  1\n",
+	table:text({{"a", "long", "x"}, {"abc", "b", 1}}, {"border" => "none", "align" => "rr"}))
+test_equal("centre", " a\nabc\n", table:text({{"a"}, {"abc"}}, {"border" => "none", "align" => "c"}))
+test_equal("text of numbers goes right", "  n\n 5%\n10%\n", table:text({{"n"}, {"5%"}, {"10%"}}, {"border" => "none"}))
+test_equal("but not with other text", "n\n5\nabc\n", table:text({{"n"}, {"5"}, {"abc"}}, {"border" => "none"}))
+test_equal("rows that are too short", "a  b\nc\n", table:text({{"a", "b"}, {"c"}}, {"border" => "none"}))
+test_equal("several lines", "a  b\nc  e\nd\n", table:text({{"a", "b"}, {"c\r\nd", "e"}}, {"border" => "none"}))
+test_equal("max", "abc…\n茶…\n", table:text({{"abcdef"}, {"茶茶茶"}}, {"border" => "none", "max" => 4}))
+test_equal("tabs", "a    b\n", table:text({{"a\tb"}}, {"border" => "none"}))
+test_equal("nothing", {"", ""}, {table:text({}), table:text({{}})})
+
+ansi:enable(1)
+sequence coloured = table:text(ROWS, {"styles" => {"red", "bright green"}})
+test_true("colours", match(ansi:red("tea"), coloured) and match(ansi:style("2.5", "bright green"), coloured))
+test_true("names are bold", match(ansi:bold("item"), coloured))
+ansi:enable(0)
+test_equal("the same without them", table:text(ROWS), ansi:strip(coloured))
+
+procedure wrong(sequence name, object options)
+	integer caught = 0
+	try
+		sequence ignored = table:text(ROWS, options)
+	catch e
+		caught = 1
+	end try
+	test_equal("wrong " & name, 1, caught)
+end procedure
+wrong("option", {"colour" => "red"})
+wrong("border", {"border" => "thick"})
+wrong("align", {"align" => "x"})
+wrong("max", {"max" => -1})
+
+write_file("t_table.csv", "a;b\n1;2\n")
+test_equal("a file", {1, 0}, {table:show_file("t_table.csv", {=>}, ';'), table:show_file("none.csv")})
+delete_file("t_table.csv")
+test_report()
