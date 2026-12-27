@@ -8,8 +8,7 @@ neupkg add cklester/table
 ```
 
 This also gets the packages it needs, [ansi](https://github.com/cklester/ansi) and
-[csv](https://github.com/cklester/csv). `neupkg` comes with Neuphoria from the first
-release after 1.0.0-alpha.2.
+[csv](https://github.com/cklester/csv). `neupkg` comes with Neuphoria from 1.0.0-alpha.3 on.
 
 ```euphoria
 include table/table.e
