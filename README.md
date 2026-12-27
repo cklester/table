@@ -54,6 +54,9 @@ table:show(rows, {"border" => "round", "max" => 30, "styles" => {"", "green"}})
 
 If the output goes to a file or another program, there are no colours, only the lines.
 
+See it in use: [view_csv](https://github.com/cklester/view_csv) shows a CSV file as a table in the
+terminal.
+
 To run the tests: `neupkg install`, then `neu tests/t_table.neu`
 
 MIT licence.
